@@ -52,7 +52,10 @@ function setup_() {
 }
 
 function getSheet_(name, headers) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  // Container-bound: pakai spreadsheet aktif. Jika null (mis. script berdiri sendiri), pakai Script Property SPREADSHEET_ID.
+  const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+  const ss = SpreadsheetApp.getActiveSpreadsheet() || (id ? SpreadsheetApp.openById(id) : null);
+  if (!ss) throw new Error('Spreadsheet tidak ditemukan. Pasang script lewat Google Sheet > Extensions > Apps Script, atau isi Script Property SPREADSHEET_ID.');
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
